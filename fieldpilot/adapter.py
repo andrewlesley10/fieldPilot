@@ -220,7 +220,11 @@ class ServiceNow(Adapter):
             trust_env=False,
         )
 
-    def request(self, method: str, path: str, params: Data, body: Data | None = None) -> Data:
+    def _request(self, method: str, path: str, params: Data, body: Data | None = None) -> Data:
+        if method != "GET":
+            if method not in {"PATCH", "POST"} or not body:
+                raise Conflict("Unsupported write")
+            fields(path.split("/")[0], body)
         for attempt in range(3):
             try:
                 r = self.client.request(method, path, params=params, json=body)
@@ -237,7 +241,7 @@ class ServiceNow(Adapter):
     def rows(self, table: str, columns: str, query: str = "") -> list[Data]:
         result: list[Data] = []
         while True:
-            page = self.request(
+            page = self._request(
                 "GET",
                 table,
                 dict(
@@ -330,7 +334,22 @@ class ServiceNow(Adapter):
         method, path = (
             ("PATCH", "incident/" + identifier(key)) if table == "incident" else ("POST", table)
         )
-        row = self.request(method, path, {"sysparm_fields": "sys_id"}, payload)["result"]
+        marker = "u_fp_run" if table == "incident" else "u_run"
+        if table == "u_fp_order" and len(payload["u_data"]) > 32000:
+            raise Conflict("Work order exceeds storage limit")
+        verify = ["sys_id", marker] + (
+            ["priority", "assigned_to", "state"]
+            if table == "incident"
+            else ["u_plan_hash", "u_data"]
+        )
+        row = self._request(
+            method,
+            path,
+            {"sysparm_fields": ",".join(verify), "sysparm_exclude_reference_link": "true"},
+            payload,
+        )["result"]
+        if any(row.get(k) != payload[k] for k in verify[1:]):
+            raise Conflict("ServiceNow returned different saved fields. Reconcile manually.")
         if table == "incident" and row["sys_id"] != key:
             raise Conflict("Incident response mismatch")
         return identifier(row["sys_id"])

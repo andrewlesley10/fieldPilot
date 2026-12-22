@@ -1,0 +1,14 @@
+#!/bin/sh
+# Serve a fresh, disposable demo for the browser regression test.
+set -eu
+export FP_MODE=demo FP_EVIDENCE=fixture FP_MODEL=rules FP_DB=:memory: FP_ENV=/dev/null FP_PASSWORD=
+export FP_PORT=8756
+.venv/bin/uvicorn fieldpilot.app:create_app --factory --port "$FP_PORT" --no-access-log > /dev/null &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+for attempt in $(seq 1 30); do
+  kill -0 "$server"
+  if curl -fsS "http://127.0.0.1:$FP_PORT/api/runs" >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+.venv/bin/python scripts/browser_check.py

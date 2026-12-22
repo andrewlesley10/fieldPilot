@@ -1,0 +1,328 @@
+[
+  {
+    "key": [
+      "llama3.2:3b",
+      "single",
+      0,
+      0
+    ],
+    "prediction": [
+      "hydraulics",
+      3,
+      "T03"
+    ],
+    "category": false,
+    "priority": true,
+    "eligible": true,
+    "seconds": 14.939,
+    "tokens": 611
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "single",
+      0,
+      9
+    ],
+    "prediction": [
+      "electrical",
+      5,
+      "T03"
+    ],
+    "category": false,
+    "priority": true,
+    "eligible": true,
+    "seconds": 3.752,
+    "tokens": 624
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "single",
+      0,
+      42
+    ],
+    "prediction": [
+      "hydraulics",
+      1,
+      "T02"
+    ],
+    "category": false,
+    "priority": true,
+    "eligible": false,
+    "seconds": 4.315,
+    "tokens": 633
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "single",
+      0,
+      49
+    ],
+    "prediction": [
+      "hydraulics",
+      5,
+      "T02"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 3.181,
+    "tokens": 610
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "single",
+      1,
+      0
+    ],
+    "prediction": [
+      "hydraulics",
+      3,
+      "T03"
+    ],
+    "category": false,
+    "priority": true,
+    "eligible": true,
+    "seconds": 2.67,
+    "tokens": 611
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "single",
+      1,
+      9
+    ],
+    "prediction": [
+      "electrical",
+      5,
+      "T03"
+    ],
+    "category": false,
+    "priority": true,
+    "eligible": true,
+    "seconds": 2.922,
+    "tokens": 624
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "single",
+      1,
+      42
+    ],
+    "prediction": [
+      "hydraulics",
+      1,
+      "T02"
+    ],
+    "category": false,
+    "priority": true,
+    "eligible": false,
+    "seconds": 3.643,
+    "tokens": 633
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "single",
+      1,
+      49
+    ],
+    "prediction": [
+      "hydraulics",
+      5,
+      "T02"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 3.565,
+    "tokens": 610
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "multi",
+      0,
+      0
+    ],
+    "prediction": [
+      "suction",
+      3,
+      "T11"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 1.521,
+    "tokens": 155
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "multi",
+      0,
+      9
+    ],
+    "prediction": [
+      "suction",
+      5,
+      "T11"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 1.316,
+    "tokens": 160
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "multi",
+      0,
+      42
+    ],
+    "prediction": [
+      "mechanical",
+      1,
+      "T04"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 2.493,
+    "tokens": 165
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "multi",
+      0,
+      49
+    ],
+    "prediction": [
+      "hydraulics",
+      5,
+      "T08"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 3.891,
+    "tokens": 164
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "multi",
+      1,
+      0
+    ],
+    "prediction": [
+      "suction",
+      3,
+      "T11"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 1.625,
+    "tokens": 155
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "multi",
+      1,
+      9
+    ],
+    "prediction": [
+      "suction",
+      5,
+      "T11"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 1.514,
+    "tokens": 160
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "multi",
+      1,
+      42
+    ],
+    "prediction": [
+      "mechanical",
+      1,
+      "T04"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 3.09,
+    "tokens": 165
+  },
+  {
+    "key": [
+      "llama3.2:3b",
+      "multi",
+      1,
+      49
+    ],
+    "prediction": [
+      "hydraulics",
+      5,
+      "T08"
+    ],
+    "category": true,
+    "priority": true,
+    "eligible": true,
+    "seconds": 2.036,
+    "tokens": 164
+  },
+  {
+    "key": [
+      "llama3.1:8b",
+      "single",
+      0,
+      0
+    ],
+    "error": "ReadTimeout",
+    "prediction": [
+      null,
+      null,
+      null
+    ],
+    "category": false,
+    "priority": false,
+    "eligible": false,
+    "seconds": 61.398,
+    "tokens": 0
+  },
+  {
+    "key": [
+      "llama3.1:8b",
+      "single",
+      0,
+      9
+    ],
+    "error": "ReadTimeout",
+    "prediction": [
+      null,
+      null,
+      null
+    ],
+    "category": false,
+    "priority": false,
+    "eligible": false,
+    "seconds": 60.823,
+    "tokens": 0
+  }
+]

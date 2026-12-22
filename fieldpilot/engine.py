@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from threading import RLock
 from typing import Literal
 
+import httpx
 from pydantic import Field
 
 from .adapter import Adapter, RemoteError, Stale
@@ -108,10 +109,15 @@ class Engine:
         start = time.perf_counter()
         calls: list[Data] = []
         language = Language(self.cfg.model)
+        inputs = {
+            k: v for k, v in data.items() if k in ("ticket", "triage", "diagnosis", "dispatch")
+        }
         for attempt in range(2):
             try:
                 if state == "RECEIVED":
-                    t = triage(ticket, self.adapter.get_assets(ticket.customer), language)
+                    inventory = self.adapter.get_assets(ticket.customer)
+                    inputs["inventory"] = [a.model_dump(mode="json") for a in inventory]
+                    t = triage(ticket, inventory, language)
                     key = "triage"
                     target = "NEEDS_INFO" if t.question else "TRIAGED"
                     result = t.model_dump(mode="json")
@@ -127,8 +133,10 @@ class Engine:
                         if state == "DIAGNOSED":
                             key, target = "dispatch", "PLANNED"
                             due = deadline(ticket.created, t.priority)
+                            roster = self.adapter.get_technicians()
+                            inputs["roster"] = [tech.model_dump(mode="json") for tech in roster]
                             options = rank(
-                                self.adapter.get_technicians(),
+                                roster,
                                 t.asset,
                                 d,
                                 self.clock() + timedelta(minutes=10),
@@ -150,7 +158,7 @@ class Engine:
                             validate(result, uid, ticket, t, d, c)
                             data["hash"] = digest(result)
                 break
-            except (ValueError, TimeoutError, ExceptionGroup) as exc:
+            except (ValueError, TimeoutError, ExceptionGroup, httpx.TransportError) as exc:
                 self.store.record(
                     uid, "invalid_step", error=type(exc).__name__, attempt=attempt + 1
                 )
@@ -159,6 +167,7 @@ class Engine:
         record = dict(
             agent=key,
             input_state=state,
+            inputs=inputs,
             output=result,
             model="code" if key == "dispatch" else language.name,
             prompt="v1",
@@ -179,11 +188,13 @@ class Engine:
         t = Triage.model_validate(data["triage"])
         d = Diagnosis.model_validate(data["diagnosis"])
         ticket = Ticket.model_validate(data["ticket"])
+        if not t.asset or t.asset not in self.adapter.get_assets(ticket.customer):
+            raise Conflict("Asset changed. Replan against current inventory.")
         options = data["dispatch"]["candidates"]
         key = edits.technician or options[0]["id"]
         chosen = next((o for o in options if o["id"] == key), None)
         tech = next((tech for tech in self.adapter.get_technicians() if tech.id == key), None)
-        if not t.asset or not tech or not chosen:
+        if not tech or not chosen:
             raise Conflict("Choose an eligible technician")
         when = edits.slot or datetime.fromisoformat(chosen["start"])
         c = candidate(

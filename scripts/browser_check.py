@@ -1,5 +1,6 @@
 """Run against an isolated loopback demo database."""
 
+import os
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -10,7 +11,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
-    page.goto("http://127.0.0.1:8751/")
+    page.goto(f"http://127.0.0.1:{os.environ.get('FP_PORT', '8751')}/")
     page.wait_for_selector(".candidates")
     assert "Demo" in page.locator("#identity").inner_text()
     page.screenshot(path=".local/desk.png")
@@ -31,6 +32,8 @@ with sync_playwright() as p:
     page.wait_for_selector(".success")
     page.click("[data-tab=Timeline]")
     page.wait_for_selector("section:has-text('WRITTEN_BACK')")
+    page.click("#ops")
+    page.wait_for_selector("h2:text('Agent activity')")
     assert not errors, errors
     browser.close()
     print("Verified desktop, mobile, safe ticket rendering, edit, approval, timeline")
