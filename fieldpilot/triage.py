@@ -19,10 +19,10 @@ STOP = r"(?:line|plant|production|factory).{0,18}(?:down|stop|halt|standstill)|n
 FAULTS = {
     "hydraulics": r"hydraulic|oil pump|pump.*whin",
     "readout": r"dro\b|readout|minus sign",
-    "electrical": r"won.t start|fails? to start|not start|doesn.t start|dead panel|breaker|motor.*hot|overheat|fuse|no power|"
+    "electrical": r"won.t start|fails? to start|not start|doesn.t start|dead panel|panel.{0,18}dead|breaker|motor.*hot|overheat|fuse|no power|"
     + HAZARD,
-    "suction": r"suction|sucton|sucsion|weak pickup|barely picks|dust.*leak|poor airflow",
-    "mechanical": r"rattl|vibrat|shak|noise|noisy|thump|whin|stuck|jam|grind|slip|slid|rough|rings|uneven|crooked|slow|loses speed|stall|snapp|tailsto|wobbl|squeal|broke|stopp?ed|won.t turn",
+    "suction": r"suction|sucton|sucsion|weak pickup|pickup.{0,12}weak|barely pick|no draw|poor collection|collection.{0,12}poor|dust.*leak|poor airflow",
+    "mechanical": r"rattl|vibrat|shak|noise|noisy|thump|whin|stuck|jam|grind|slip|slid|rough|rings|uneven|crooked|slow|loses speed|stall|snapp|tailsto|wavy|veer|wobbl|squeal|broke|stopp?ed|won.t turn",
 }
 
 
