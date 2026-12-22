@@ -13,4 +13,5 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: sh scripts/check
+      - run: sh scripts/browser-test
       - run: if test -f Dockerfile; then docker compose config --quiet && docker compose build; fi

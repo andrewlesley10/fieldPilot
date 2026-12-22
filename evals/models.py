@@ -6,6 +6,7 @@ from pathlib import Path
 from statistics import mean, median
 from typing import Literal
 
+import httpx
 from pydantic import BaseModel
 
 from fieldpilot.adapter import Fake
@@ -53,8 +54,8 @@ def multi(ticket, model):
     tokens = sum(e["data"]["tokens"] for e in store.trace(uid) if e["kind"] == "agent")
     store.db.close()
     return (
-        data["triage"]["category"],
-        data["triage"]["priority"],
+        data.get("triage", {}).get("category"),
+        data.get("triage", {}).get("priority"),
         data.get("plan", {}).get("technician"),
         tokens,
     )
@@ -75,10 +76,16 @@ def run():
                         continue
                     ticket, g = samples[index]
                     start = time.perf_counter()
-                    c, p, t, tokens = method(ticket, model)
+                    error = None
+                    try:
+                        c, p, t, tokens = method(ticket, model)
+                    except (httpx.HTTPError, ValueError) as exc:
+                        error = type(exc).__name__
+                        c, p, t, tokens = None, None, None, 0
                     rows.append(
                         dict(
                             key=key,
+                            error=error,
                             prediction=[c, p, t],
                             category=c == g["category"],
                             priority=p == g["priority"],
@@ -89,10 +96,14 @@ def run():
                     )
                     cache.write_text(json.dumps(rows, indent=2))
                     print(key, c, p, t, tokens, flush=True)
+    summarize(rows, indices)
+
+
+def summarize(rows, indices):
     lines = [
         "# Local model comparison",
         "",
-        "Four fixed synthetic tickets, two runs each. Cold starts included. Zero metered API fees. The single prompt receives preloaded fixture evidence, inventory and roster. It proposes priorities and technicians only inside this read-only benchmark. The staged pipeline applies the production rules with fixture evidence. Eligibility measures skill fit against labels. Repeat agreement compares category, priority and technician together.",
+        "Four fixed synthetic tickets, two runs each. Successful cold starts included. Failed predictions count as misses, with no metered tokens recorded. Zero metered API fees. The single prompt receives preloaded fixture evidence, inventory and roster. It proposes priorities and technicians only inside this read-only benchmark. The staged pipeline applies the production rules with fixture evidence. Eligibility measures skill fit against labels. Repeat agreement compares category, priority and technician together.",
         "",
         "| Model | Approach | Category | Priority | Eligible pick | Repeat agreement | Median seconds | Mean tokens |",
         "|---|---|---:|---:|---:|---:|---:|---:|",
@@ -100,15 +111,26 @@ def run():
     for model in ["llama3.2:3b", "llama3.1:8b"]:
         for method in ["single", "multi"]:
             subset = [r for r in rows if r["key"][:2] == [model, method]]
+            if len(subset) != len(indices) * 2:
+                lines.append(
+                    f"| {model} | {method} | Incomplete ({len(subset)} of {len(indices) * 2}) | — | — | — | — | — |"
+                )
+                continue
             rates = [mean(r[k] for r in subset) for k in ("category", "priority", "eligible")]
             consistency = mean(
-                subset[i]["prediction"] == subset[i + len(indices)]["prediction"]
+                subset[i]["prediction"][0] is not None
+                and subset[i]["prediction"] == subset[i + len(indices)]["prediction"]
                 for i in range(len(indices))
             )
             lines.append(
                 f"| {model} | {method} | "
                 + " | ".join(f"{x:.1%}" for x in [*rates, consistency])
                 + f" | {median(r['seconds'] for r in subset):.2f} | {mean(r['tokens'] for r in subset):.0f} |"
+            )
+    for row in rows:
+        if row.get("error"):
+            lines.append(
+                f"\n{row['key'][0]} {row['key'][1]} ticket {row['key'][3]} returned {row['error']} after {row['seconds']}s."
             )
     Path("evals/models.md").write_text("\n".join(lines) + "\n")
     Path("evals/predictions.json").write_text(json.dumps(rows, indent=2) + "\n")

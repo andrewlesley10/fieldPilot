@@ -1,0 +1,7 @@
+**
+!fieldpilot
+!fieldpilot/**
+!pyproject.toml
+!uv.lock
+**/__pycache__
+**/*.pyc

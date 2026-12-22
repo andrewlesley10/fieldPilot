@@ -133,6 +133,9 @@ def provision(client: httpx.Client) -> None:
 
 
 if __name__ == "__main__":
+    from dotenv import load_dotenv
+
+    load_dotenv(os.getenv("FP_ENV", ".env"), interpolate=False)
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true")
     if not parser.parse_args().apply:
@@ -152,9 +155,17 @@ if __name__ == "__main__":
             "SN_PASSWORD"
         ):
             raise SystemExit("Require synthetic dev PDI host and integration password")
+        import getpass
+
+        setup_user = os.getenv("SN_SETUP_USER") or input(
+            "Provisioning account for this developer instance: "
+        )
+        setup_password = os.getenv("SN_SETUP_PASSWORD") or getpass.getpass(
+            "Provisioning password (not saved): "
+        )
         with httpx.Client(
             base_url=host + "/api/now/table/",
-            auth=(os.environ["SN_SETUP_USER"], os.environ["SN_SETUP_PASSWORD"]),
+            auth=(setup_user, setup_password),
             timeout=30,
             trust_env=False,
         ) as client:

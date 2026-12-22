@@ -1,5 +1,7 @@
+import asyncio
+
+import httpx
 import pytest
-from fastapi.testclient import TestClient
 
 from fieldpilot.adapter import Fake, RemoteError
 from fieldpilot.app import DEMO_TIME, create_app, seed_demo
@@ -74,9 +76,16 @@ def test_partial_failure(monkeypatch, status, final, count):
 
 def test_http():
     app = create_app(Settings(db=":memory:", password="test"))
-    with TestClient(app) as c:
-        assert c.get("/api/runs").status_code == 401
-        c.auth = ("dispatcher", "test")
-        app.state.engine.poll()
-        assert len(c.get("/api/runs").json()["rows"]) == 6
-        assert c.post("/api/demo", json={}).status_code == 403
+    app.state.engine.poll()
+
+    async def check():
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+        ) as c:
+            assert (await c.get("/api/runs")).status_code == 401
+            c.auth = ("dispatcher", "test")
+            assert len((await c.get("/api/runs")).json()["rows"]) == 6
+            assert (await c.post("/api/demo", json={})).status_code == 403
+            assert (await c.get("/api/operations")).json()["runs"] == 6
+
+    asyncio.run(check())
