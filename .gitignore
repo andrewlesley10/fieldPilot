@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.local/
+.venv/
+.uv-cache/
+*cache*/
+*.py[cod]
+*.sqlite*
+*.log
+.DS_Store
+node_modules/
+coverage.*
+*.mp4
