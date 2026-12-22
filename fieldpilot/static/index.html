@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FieldPilot · Dispatch</title>
+    <link href="/static/style.css" rel="stylesheet" />
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="33" height="33" aria-hidden="true">
+          <path
+            fill="#a5ee99"
+            d="M3 25V7l26-4-7 9-12 2v3l10-1-5 7-5 1v5H3Z"
+          /></svg
+        >FieldPilot
+      </div>
+      <nav>
+        <button id="desk" class="active">Dispatch</button
+        ><button id="ops">Operations</button>
+      </nav>
+      <span id="identity"></span>
+    </header>
+    <div id="status" role="status"></div>
+    <main>
+      <aside>
+        <div class="sidehead">
+          <h1>Incidents</h1>
+          <button id="new">+ New</button>
+        </div>
+        <input
+          type="search"
+          id="search"
+          placeholder="Search incidents"
+          aria-label="Search incidents"
+        />
+        <div id="filters"></div>
+        <div id="queue"></div>
+      </aside>
+      <article id="detail"><p>Loading the dispatch desk…</p></article>
+    </main>
+    <dialog id="modal">
+      <form id="report">
+        <h2>Report a demo fault</h2>
+        <label
+          >Customer<select name="customer">
+            <option>PC-01</option>
+            <option>PC-02</option>
+          </select></label
+        ><label
+          >Short description<input
+            name="title"
+            minlength="2"
+            maxlength="140"
+            required /></label
+        ><label
+          >Report<textarea
+            required
+            name="description"
+            minlength="2"
+            maxlength="2000"
+            rows="5"
+            placeholder="D-12 has weak suction."
+          ></textarea>
+        </label>
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button
+          ><button class="primary">Create incident</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
