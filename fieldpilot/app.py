@@ -19,6 +19,7 @@ from .adapter import Adapter, Fake, RemoteError, ServiceNow
 from .config import Settings, event, settings
 from .domain import LOCAL, Record, Ticket
 from .engine import Decision, Engine
+from .operations import metrics
 from .store import Conflict, Data, Store
 from .writer import Edits
 
@@ -92,6 +93,8 @@ def create_app(cfg: Settings | None = None) -> FastAPI:
             while not stop.is_set():
                 try:
                     engine.poll()
+                    for alert in metrics(store)["alerts"]:
+                        event("alert", alert["run"], alert["reason"])
                 except Exception as exc:
                     event("worker_fault", detail=type(exc).__name__)
                 stop.wait(60)
@@ -153,6 +156,10 @@ def create_app(cfg: Settings | None = None) -> FastAPI:
         return FileResponse(STATIC / "index.html")
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+    @app.get("/api/operations")
+    def operations() -> Data:
+        return metrics(store)
 
     @app.get("/api/runs")
     def runs() -> Data:

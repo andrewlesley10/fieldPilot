@@ -326,13 +326,27 @@ async function operations() {
   $("main").classList.add("wide");
   $("#desk").className = "";
   $("#ops").className = "active";
-  const counts = {};
-  for (const r of list) counts[r.state] = (counts[r.state] || 0) + 1;
-  $("#detail").innerHTML =
-    "<h1>Operations</h1>" +
-    Object.entries(counts)
-      .map(([s, n]) => `<section>${esc(label(s))} · ${n}</section>`)
-      .join("");
+  const m = await api("operations");
+  const pct = (n) => (n == null ? "—" : Math.round(n * 100) + "%");
+  const entries = (data, unit = "") =>
+    Object.entries(data)
+      .map(
+        ([k, v]) =>
+          `<div class="line">${esc(label(k))}<strong>${esc(v)} ${unit}</strong></div>`,
+      )
+      .join("") || "No records";
+  $("#detail").innerHTML = `<h1>Operations</h1>
+  <section><h2>${m.runs} incidents</h2><div class="facts"><div><small>Approval rate</small>${pct(m.approval_rate)}</div><div><small>Edit rate</small>${pct(m.edit_rate)}</div><div><small>Escalation rate</small>${pct(m.escalation_rate)}</div></div></section>
+  <section><h2>Attention</h2>Polling failures · ${m.poll_failures} &nbsp; Write failures · ${m.failures}
+  ${m.alerts.map((a) => `<p class="alert">${esc(a.reason)} ${esc(list.find((r) => r.id === a.run)?.data.ticket.number)}</p>`).join("")}</section>
+  <section class="pair"><div><h2>Current state</h2>${entries(m.states)}</div><div><h2>Mean time before leaving state</h2>${entries(m.seconds, "s")}</div></section>
+  <section><h2>Agent activity</h2>${Object.entries(m.agents)
+    .map(
+      ([k, v]) =>
+        `<div class="line">${esc(k)} · ${v.count} calls<strong>${v.ms} ms mean · ${v.tokens} tokens</strong></div>`,
+    )
+    .join("")}</section>
+  <section><h2>Rejection reasons</h2>${entries(m.rejections)}</section>`;
 }
 action(load);
 setInterval(() => {
