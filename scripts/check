@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+uv run --frozen ruff format --check .
+uv run --frozen ruff check .
+uv run --frozen mypy fieldpilot
+uv run --frozen pytest -q
+if [ -f fieldpilot/static/app.js ]; then node --check fieldpilot/static/app.js; fi
+if [ -f evals/run.py ]; then uv run --frozen python -m evals.run --smoke; fi
