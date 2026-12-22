@@ -1,0 +1,14 @@
+priority = [[1,2,3],[2,3,4],[3,4,5]]
+arrival_minutes = [90,180,480,1440,2880]
+speed_kmh = 30
+risk_minutes = 30
+[skills]
+G0844 = "turning"
+G0919 = "resaw"
+G1029Z2 = "extraction"
+[weights]
+travel = 35
+load = 20
+experience = 15
+continuity = 10
+slack = 20
